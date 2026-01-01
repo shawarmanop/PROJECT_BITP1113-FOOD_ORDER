@@ -1,0 +1,323 @@
+// PROJECT_BITP1113 FOOD_ORDER.cpp
+#include <iostream>
+#include <iomanip>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <cstdlib>
+#include <cstdio>
+
+using namespace std;
+
+// ================== BILLING STRUCT ==================
+struct Invoice {
+    int orderID;
+    string customerName;
+    double amount;
+    string paymentStatus;
+    int week;
+    int month;
+};
+
+vector<Invoice> invoices;
+int autoOrderID = 1001;
+
+// ================= UTILITY =================
+void LoadingAnimation() {
+    for (int i = 0; i < 5; i++) cout << ".";
+    cout << endl;
+}
+
+// ================= FRONT PAGE =================
+void FrontPage() {
+    cout << "\n===========================================\n";
+    cout << "=       UTeM FOOD ORDERING SYSTEM         =\n";
+    cout << "===========================================\n";
+    cout << "1. Admin Login\n";
+    cout << "2. Customer Login\n";
+    cout << "3. Exit System\n";
+    cout << "Please enter your choice: ";
+}
+
+// ================= PROTOTYPES =================
+void adminLogin();
+void customerLogin();
+void adminMenu();
+
+void userManagement();
+void orderListMenu();
+void menuManagement();
+void billingMenu();
+
+void addUser();
+void deleteUser();
+void viewUsers();
+
+void viewOrders();
+void updateOrderStatus();
+
+void addMenu();
+void deleteMenu();
+void viewMenu();
+
+void createInvoice();
+void viewInvoices();
+void updatePayment();
+void weeklyReport();
+void monthlyReport();
+
+// ================= MAIN =================
+int main() {
+    int choice;
+    FrontPage();
+    cin >> choice;
+
+    switch (choice) {
+    case 1: adminLogin(); break;
+    case 2: customerLogin(); break;
+    case 3: exit(0);
+    default: cout << "Invalid choice!\n";
+    }
+    return 0;
+}
+
+// ================= LOGIN =================
+void adminLogin() {
+    string id, pass;
+    cout << "\nADMIN LOGIN\nUserID: ";
+    cin >> id;
+    cout << "Password: ";
+    cin >> pass;
+
+    if (id == "admin" && pass == "1234") adminMenu();
+    else cout << "Invalid login!\n";
+}
+
+void customerLogin() {
+    cout << "\nCustomer login coming soon...\n";
+}
+
+// ================= ADMIN MENU =================
+void adminMenu() {
+    int choice;
+    do {
+        cout << "\n===== ADMIN MENU =====\n";
+        cout << "1. User Management\n";
+        cout << "2. Order List\n";
+        cout << "3. Menu Management\n";
+        cout << "4. Billing Module\n";
+        cout << "5. Logout\n";
+        cout << "Choose: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: userManagement(); break;
+        case 2: orderListMenu(); break;
+        case 3: menuManagement(); break;
+        case 4: billingMenu(); break;
+        }
+    } while (choice != 5);
+}
+
+// ================= USER MANAGEMENT =================
+void userManagement() {
+    int choice;
+    do {
+        cout << "\nUSER MANAGEMENT\n";
+        cout << "1. Add User\n2. Delete User\n3. View Users\n4. Back\n";
+        cout << "Choose: ";
+        cin >> choice;
+
+        if (choice == 1) addUser();
+        else if (choice == 2) deleteUser();
+        else if (choice == 3) viewUsers();
+    } while (choice != 4);
+}
+
+void addUser() {
+    string id, pass;
+    ofstream file("users.txt", ios::app);
+    cout << "UserID: "; cin >> id;
+    cout << "Password: "; cin >> pass;
+    file << id << " " << pass << endl;
+    file.close();
+    cout << "User added.\n";
+}
+
+void viewUsers() {
+    string id, pass;
+    ifstream file("users.txt");
+    cout << "\nUSERS:\n";
+    while (file >> id >> pass)
+        cout << "- " << id << endl;
+    file.close();
+}
+
+void deleteUser() {
+    string id, pass, del;
+    cout << "UserID to delete: ";
+    cin >> del;
+
+    ifstream in("users.txt");
+    ofstream out("temp.txt");
+    bool found = false;
+
+    while (in >> id >> pass) {
+        if (id != del) out << id << " " << pass << endl;
+        else found = true;
+    }
+
+    in.close(); out.close();
+    remove("users.txt");
+    rename("temp.txt", "users.txt");
+
+    cout << (found ? "Deleted.\n" : "Not found.\n");
+}
+
+// ================= ORDER LIST =================
+void orderListMenu() {
+    cout << "\nOrder module placeholder.\n";
+}
+
+// ================= MENU MANAGEMENT =================
+void menuManagement() {
+    int choice;
+    do {
+        cout << "\nMENU MANAGEMENT\n";
+        cout << "1. Add Menu\n2. View Menu\n3. Delete Menu\n4. Back\n";
+        cout << "Choose: ";
+        cin >> choice;
+
+        if (choice == 1) addMenu();
+        else if (choice == 2) viewMenu();
+        else if (choice == 3) deleteMenu();
+    } while (choice != 4);
+}
+
+void addMenu() {
+    string id, name;
+    double price;
+
+    cin.ignore();
+    cout << "Menu ID: "; getline(cin, id);
+    cout << "Menu Name: "; getline(cin, name);
+    cout << "Price: "; cin >> price;
+
+    ofstream file("menu.txt", ios::app);
+    file << id << "|" << name << "|" << fixed << setprecision(2) << price << endl;
+    file.close();
+
+    cout << "Menu added successfully.\n";
+}
+
+void viewMenu() {
+    ifstream file("menu.txt");
+    string line;
+    cout << "\nID | NAME | PRICE\n";
+    cout << "---------------------------\n";
+    while (getline(file, line)) cout << line << endl;
+    file.close();
+}
+
+void deleteMenu() {
+    string del, line;
+    cout << "Menu ID to delete: ";
+    cin >> del;
+
+    ifstream in("menu.txt");
+    ofstream out("temp.txt");
+    bool found = false;
+
+    while (getline(in, line)) {
+        if (line.find(del) == string::npos)
+            out << line << endl;
+        else
+            found = true;
+    }
+
+    in.close(); out.close();
+    remove("menu.txt");
+    rename("temp.txt", "menu.txt");
+
+    cout << (found ? "Menu deleted.\n" : "Not found.\n");
+}
+
+// ================= BILLING MODULE =================
+void billingMenu() {
+    int choice;
+    do {
+        cout << "\n===== BILLING =====\n";
+        cout << "1. Create Invoice\n2. View Invoices\n3. Update Payment\n";
+        cout << "4. Weekly Report\n5. Monthly Report\n6. Back\n";
+        cout << "Choose: ";
+        cin >> choice;
+
+        if (choice == 1) createInvoice();
+        else if (choice == 2) viewInvoices();
+        else if (choice == 3) updatePayment();
+        else if (choice == 4) weeklyReport();
+        else if (choice == 5) monthlyReport();
+    } while (choice != 6);
+}
+
+void createInvoice() {
+    Invoice inv;
+    cin.ignore();
+    inv.orderID = autoOrderID++;
+    cout << "Customer Name: ";
+    getline(cin, inv.customerName);
+    cout << "Week (1-4): "; cin >> inv.week;
+    cout << "Month (1-12): "; cin >> inv.month;
+
+    inv.amount = 10 + rand() % 91;
+    inv.paymentStatus = "Unpaid";
+
+    invoices.push_back(inv);
+    cout << "Invoice created. Amount RM " << inv.amount << endl;
+}
+
+void viewInvoices() {
+    cout << "\nID  Customer        Amount  Status  M W\n";
+    for (auto& i : invoices) {
+        cout << i.orderID << "  "
+            << setw(10) << i.customerName << "  "
+            << i.amount << "  "
+            << i.paymentStatus << "  "
+            << i.month << " " << i.week << endl;
+    }
+}
+
+void updatePayment() {
+    int id;
+    cout << "Order ID: ";
+    cin >> id;
+
+    for (auto& i : invoices) {
+        if (i.orderID == id) {
+            i.paymentStatus = "Paid";
+            cout << "Payment updated.\n";
+            return;
+        }
+    }
+    cout << "Invoice not found.\n";
+}
+
+void weeklyReport() {
+    int w;
+    double total = 0;
+    cout << "Week: "; cin >> w;
+    for (auto& i : invoices)
+        if (i.week == w && i.paymentStatus == "Paid")
+            total += i.amount;
+    cout << "Weekly Sales RM " << total << endl;
+}
+
+void monthlyReport() {
+    int m;
+    double total = 0;
+    cout << "Month: "; cin >> m;
+    for (auto& i : invoices)
+        if (i.month == m && i.paymentStatus == "Paid")
+            total += i.amount;
+    cout << "Monthly Sales RM " << total << endl;
+}
